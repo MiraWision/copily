@@ -1,8 +1,8 @@
-# 📋 Copily — Clipboard Tools
+# Copily — Clipboard Tools
 
 A lightweight, TypeScript-first clipboard library. Copy and paste text, HTML, JSON, images, and files. Intercept copy/paste events and perform smart clipboard detection.
 
-## ✨ Features
+## Features
 
 - **Basic Copy & Paste**: Text, HTML, JSON, images, and files
 - **Smart Detection**: Detect OTP, URL, email, JSON, HTML, image, and file
@@ -12,13 +12,13 @@ A lightweight, TypeScript-first clipboard library. Copy and paste text, HTML, JS
 - **Security**: HTML sanitization and secure-context checks
 - **Fallbacks**: Legacy support via `document.execCommand`
 
-## 🚀 Installation
+## Installation
 
 ```bash
 npm install @mirawision/copily
 ```
 
-## 📖 Quick Start
+## Quick Start
 
 ```typescript
 // Root import (all core + advanced)
@@ -34,9 +34,9 @@ import { copyText, pasteHTML } from '@mirawision/copily/core';
 import { pasteSmart, interceptPaste } from '@mirawision/copily/advanced';
 ```
 
-## 🔧 API Reference
+## API Reference
 
-### ✂️ Basic Copy & Paste
+### Basic Copy & Paste
 
 #### `copyText(text: string): Promise<void>`
 Copies plain text to clipboard.
@@ -83,7 +83,7 @@ const data = await pasteJSON();
 console.log(data); // { name: 'John', age: 30 }
 ```
 
-### 📦 Files & Images
+### Files & Images
 
 #### `copyImage(image: Blob | HTMLImageElement | string): Promise<void>`
 Copies image to clipboard from blob, element, or URL.
@@ -130,7 +130,7 @@ if (file) {
 }
 ```
 
-### 🧠 Smart Detection
+### Smart Detection
 
 #### `pasteSmart(): Promise<ClipboardSmartResult[]>`
 Intelligently detects clipboard content and returns structured results.
@@ -149,7 +149,7 @@ const results = await pasteSmart();
 // { type: 'file', file: File }
 ```
 
-### 🎧 Clipboard Event Utilities
+### Clipboard Event Utilities
 
 #### `interceptCopy(handler: CopyInterceptHandler): () => void`
 Intercepts copy events on the page.
@@ -210,12 +210,12 @@ const cleanup = listenPaste((results) => {
 cleanup();
 ```
 
-### ⚙️ Notes on Environment
+### Notes on Environment
 
 - Clipboard APIs require a secure context (HTTPS). In insecure contexts, methods will throw typed errors.
 - Not all formats are supported in every browser; HTML/image/file operations gracefully throw typed errors if unsupported.
 
-### 🧼 Extras & Fallbacks
+### Extras & Fallbacks
 
 #### `clearClipboard(): Promise<void>`
 Clears clipboard content.
@@ -235,7 +235,7 @@ try {
 }
 ```
 
-## 🔒 Security & Permissions
+## Security & Permissions
 
 ### Secure Context & Permissions
 - The Clipboard API requires HTTPS. Operations will fail with a `ClipboardPermissionError` if not secure.
@@ -250,7 +250,7 @@ await copyHTML('<script>alert("xss")</script><p>Safe content</p>');
 // Result: <p>Safe content</p>
 ```
 
-## 🧪 Testing
+## Testing
 
 ```bash
 npm test
@@ -258,13 +258,13 @@ npm test
 
 The library includes comprehensive tests for all functionality.
 
-## 📦 Browser Support
+## Browser Support
 
 - **Modern Browsers**: Full support with Clipboard API
 - **Older Browsers**: Fallback support with `document.execCommand`
 - **Mobile**: Limited support (varies by platform)
 
-## 🤝 Contributing
+## Contributing
 
 1. Fork the repository
 2. Create a feature branch
@@ -272,11 +272,11 @@ The library includes comprehensive tests for all functionality.
 4. Add tests
 5. Submit a pull request
 
-## 📄 License
+## License
 
 MIT License - see [LICENSE](LICENSE) for details.
 
-## 🆘 Error Handling
+## Error Handling
 
 The library provides specific error types for different scenarios:
 
@@ -301,7 +301,7 @@ try {
 }
 ```
 
-## 🎯 Use Cases
+## Use Cases
 
 ### Copy with Attribution
 ```typescript
