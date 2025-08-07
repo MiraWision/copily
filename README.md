@@ -186,6 +186,18 @@ const cleanup = interceptPaste(({ event, plainText, html, target }) => {
 cleanup();
 ```
 
+#### `listenCopy(callback: (params: { event: ClipboardEvent; selection: string; target: HTMLElement | null }) => void): () => void`
+Listens to copy events and provides selection details.
+
+```typescript
+const cleanup = listenCopy(({ event, selection, target }) => {
+  if (!selection) return;
+  console.log('Copied:', selection);
+});
+
+cleanup();
+```
+
 #### `listenPaste(callback: (data: ClipboardSmartResult[]) => void): () => void`
 Listens to paste events with smart detection.
 
@@ -210,23 +222,6 @@ const cleanup = listenPaste((results) => {
 cleanup();
 ```
 
-#### `listenCopy(callback: (params: { event: ClipboardEvent; selection: string; target: HTMLElement | null }) => void): () => void`
-Listens to copy events and provides selection details.
-
-```typescript
-const cleanup = listenCopy(({ event, selection, target }) => {
-  if (!selection) return;
-  console.log('Copied:', selection);
-});
-
-cleanup();
-```
-
-### Notes on Environment
-
-- Clipboard APIs require a secure context (HTTPS). In insecure contexts, methods will throw typed errors.
-- Not all formats are supported in every browser; HTML/image/file operations gracefully throw typed errors if unsupported.
-
 ### Extras & Fallbacks
 
 #### `clearClipboard(): Promise<void>`
@@ -246,39 +241,6 @@ try {
   fallbackCopyText('Hello');
 }
 ```
-
-## Security & Permissions
-
-### Secure Context & Permissions
-- The Clipboard API requires HTTPS. Operations will fail with a `ClipboardPermissionError` if not secure.
-- Permission prompts are handled by the browser. Catch errors to provide UX fallbacks.
-
-### HTML Sanitization
-HTML content is automatically sanitized to prevent XSS:
-
-```typescript
-// This will be sanitized automatically
-await copyHTML('<script>alert("xss")</script><p>Safe content</p>');
-// Result: <p>Safe content</p>
-```
-
-## Browser Support
-
-- **Modern Browsers**: Full support with Clipboard API
-- **Older Browsers**: Fallback support with `document.execCommand`
-- **Mobile**: Limited support (varies by platform)
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests
-5. Submit a pull request
-
-## License
-
-MIT License - see [LICENSE](LICENSE) for details.
 
 ## Error Handling
 
@@ -304,6 +266,27 @@ try {
   }
 }
 ```
+
+## Security & Permissions
+
+### Secure Context & Permissions
+- The Clipboard API requires HTTPS. Operations will fail with a `ClipboardPermissionError` if not secure.
+- Permission prompts are handled by the browser. Catch errors to provide UX fallbacks.
+
+### HTML Sanitization
+HTML content is automatically sanitized to prevent XSS:
+
+```typescript
+// This will be sanitized automatically
+await copyHTML('<script>alert("xss")</script><p>Safe content</p>');
+// Result: <p>Safe content</p>
+```
+
+## Browser Support
+
+- **Modern Browsers**: Full support with Clipboard API
+- **Older Browsers**: Fallback support with `document.execCommand`
+- **Mobile**: Limited support (varies by platform)
 
 ## Use Cases
 
@@ -347,4 +330,12 @@ if (imageBlob) {
   };
   img.src = URL.createObjectURL(imageBlob);
 }
-``` 
+```
+
+## Contributing
+
+Contributions are always welcome! Feel free to open issues or submit pull requests.
+
+## License
+
+This project is licensed under the MIT License.
