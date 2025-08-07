@@ -247,11 +247,35 @@ function listenPaste(callback: (data: ClipboardSmartResult[]) => void): () => vo
   };
 }
 
+/**
+ * Listen to `copy` events and emit selection details.
+ *
+ * Provides the raw event, the current text selection, and the event target.
+ *
+ * @param callback Receives `{ event, selection, target }` on each copy.
+ * @returns Cleanup function to remove the listener.
+ */
+function listenCopy(
+  callback: (params: { event: ClipboardEvent; selection: string; target: HTMLElement | null }) => void
+): () => void {
+  const handler = (event: ClipboardEvent) => {
+    const selection = window.getSelection()?.toString() || '';
+    const target = (event.target as HTMLElement) ?? null;
+    callback({ event, selection, target });
+  };
+
+  document.addEventListener('copy', handler);
+  return () => {
+    document.removeEventListener('copy', handler);
+  };
+}
+
 // Export all functions at the end
 export {
   pasteSmart,
   interceptCopy,
   interceptPaste,
   listenPaste,
+  listenCopy,
 };
 

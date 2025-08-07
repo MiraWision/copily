@@ -210,6 +210,18 @@ const cleanup = listenPaste((results) => {
 cleanup();
 ```
 
+#### `listenCopy(callback: (params: { event: ClipboardEvent; selection: string; target: HTMLElement | null }) => void): () => void`
+Listens to copy events and provides selection details.
+
+```typescript
+const cleanup = listenCopy(({ event, selection, target }) => {
+  if (!selection) return;
+  console.log('Copied:', selection);
+});
+
+cleanup();
+```
+
 ### Notes on Environment
 
 - Clipboard APIs require a secure context (HTTPS). In insecure contexts, methods will throw typed errors.
@@ -249,14 +261,6 @@ HTML content is automatically sanitized to prevent XSS:
 await copyHTML('<script>alert("xss")</script><p>Safe content</p>');
 // Result: <p>Safe content</p>
 ```
-
-## Testing
-
-```bash
-npm test
-```
-
-The library includes comprehensive tests for all functionality.
 
 ## Browser Support
 
