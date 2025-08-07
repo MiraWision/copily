@@ -1,17 +1,16 @@
-# 📋 Copily - Clipboard Tools
+# 📋 Copily — Clipboard Tools
 
-A comprehensive clipboard manipulation library for TypeScript, providing functionalities for copying/pasting text, HTML, JSON, images, files, and smart content detection.
+A lightweight, TypeScript-first clipboard library. Copy and paste text, HTML, JSON, images, and files. Intercept copy/paste events and perform smart clipboard detection.
 
 ## ✨ Features
 
 - **Basic Copy & Paste**: Text, HTML, JSON, images, and files
-- **Smart Detection**: Intelligently detect clipboard content types (OTP, URL, email, JSON, etc.)
+- **Smart Detection**: Detect OTP, URL, email, JSON, HTML, image, and file
 - **Copy Interception**: Intercept and modify copy events
-- **Event Listeners**: Listen to paste events with smart detection
-- **Visual Feedback**: Copy with toast notifications and sound effects
-- **Format Support**: Check clipboard format support and compatibility
-- **Security**: HTML sanitization and secure context validation
-- **Fallbacks**: Legacy support for older browsers
+- **Paste Interception**: Intercept and override paste behavior
+- **Smart Paste Listener**: Listen to paste events with smart detection
+- **Security**: HTML sanitization and secure-context checks
+- **Fallbacks**: Legacy support via `document.execCommand`
 
 ## 🚀 Installation
 
@@ -22,19 +21,17 @@ npm install @mirawision/copily
 ## 📖 Quick Start
 
 ```typescript
-import { 
-  copyText, 
-  pasteText, 
-  copyWithFeedback,
-  pasteSmart 
-} from '@mirawision/copily';
+// Root import (all core + advanced)
+import { copyText, pasteText, pasteSmart } from '@mirawision/copily';
 
-// Copy text with visual feedback
-await copyWithFeedback('Hello World!');
-
-// Smart paste detection
+await copyText('Hello Copily!');
 const results = await pasteSmart();
-// Returns: [{ type: 'text', value: 'Hello World!' }]
+```
+
+```typescript
+// Subpath imports (tree-shakable)
+import { copyText, pasteHTML } from '@mirawision/copily/core';
+import { pasteSmart, interceptPaste } from '@mirawision/copily/advanced';
 ```
 
 ## 🔧 API Reference
@@ -175,6 +172,20 @@ const cleanup = interceptCopy(({ event, selection, target }) => {
 cleanup();
 ```
 
+#### `interceptPaste(handler: PasteInterceptHandler): () => void`
+Intercepts paste events on the page with optional overrides.
+
+```typescript
+const cleanup = interceptPaste(({ event, plainText, html, target }) => {
+  // Force plain text only
+  return { overrideText: plainText };
+  // Or block entirely: return { prevent: true };
+  // Or inject HTML into contenteditable: return { overrideHTML: '<strong>Pasted</strong>' };
+});
+
+cleanup();
+```
+
 #### `listenPaste(callback: (data: ClipboardSmartResult[]) => void): () => void`
 Listens to paste events with smart detection.
 
@@ -199,35 +210,10 @@ const cleanup = listenPaste((results) => {
 cleanup();
 ```
 
-### ⚙️ Support & Diagnostics
+### ⚙️ Notes on Environment
 
-#### `supportsClipboardAPI(): boolean`
-Checks if clipboard API is available.
-
-```typescript
-if (supportsClipboardAPI()) {
-  // Use modern clipboard API
-} else {
-  // Use fallback methods
-}
-```
-
-#### `getClipboardFormats(): Promise<string[]>`
-Returns available clipboard formats.
-
-```typescript
-const formats = await getClipboardFormats();
-console.log(formats); // ['text/plain', 'text/html', 'image/png']
-```
-
-#### `supportsFormat(format: string): boolean`
-Checks if specific format is supported.
-
-```typescript
-if (supportsFormat('image/png')) {
-  // Can handle PNG images
-}
-```
+- Clipboard APIs require a secure context (HTTPS). In insecure contexts, methods will throw typed errors.
+- Not all formats are supported in every browser; HTML/image/file operations gracefully throw typed errors if unsupported.
 
 ### 🧼 Extras & Fallbacks
 
@@ -249,55 +235,11 @@ try {
 }
 ```
 
-#### `copyWithFeedback(text: string, options?: CopyFeedbackOptions): Promise<void>`
-Copies text with visual feedback.
-
-```typescript
-await copyWithFeedback('Copied!', {
-  showToast: true,
-  toastMessage: 'Text copied to clipboard!',
-  playSound: true,
-  soundUrl: '/sounds/copy.mp3'
-});
-```
-
-#### `copyFormattedText(text: string, style: FormattedTextStyle): Promise<void>`
-Copies formatted text with styling.
-
-```typescript
-await copyFormattedText('Important text', {
-  bold: true,
-  color: 'red',
-  fontSize: '16px'
-});
-```
-
 ## 🔒 Security & Permissions
 
-### Secure Context Requirement
-The clipboard API requires a secure context (HTTPS). The library automatically checks this:
-
-```typescript
-import { isSecureContext } from '@mirawision/copily';
-
-if (!isSecureContext()) {
-  console.warn('Clipboard API requires HTTPS');
-}
-```
-
-### Permission Handling
-The library handles clipboard permissions gracefully:
-
-```typescript
-import { requestClipboardPermission } from '@mirawision/copily';
-
-try {
-  await requestClipboardPermission();
-  // Clipboard access granted
-} catch (error) {
-  // Handle permission denied
-}
-```
+### Secure Context & Permissions
+- The Clipboard API requires HTTPS. Operations will fail with a `ClipboardPermissionError` if not secure.
+- Permission prompts are handled by the browser. Catch errors to provide UX fallbacks.
 
 ### HTML Sanitization
 HTML content is automatically sanitized to prevent XSS:
@@ -382,11 +324,8 @@ listenPaste((results) => {
 
 ### Rich Text Copy
 ```typescript
-await copyFormattedText('Important notice', {
-  bold: true,
-  color: '#ff0000',
-  fontSize: '18px'
-});
+// Use HTML + styles when needed
+await copyHTML('<span style="font-weight:700;color:#f00;font-size:18px">Important notice</span>');
 ```
 
 ### Image Processing
